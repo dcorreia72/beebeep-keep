@@ -52,10 +52,13 @@ messageDeleteWindowSecs=0
 |---|---|
 | `src/` | BeeBEEP 6.0.0 source with the history-protected changes applied |
 | `beebeep.rc` | Administrator policy bundled beside the executable |
-| `packaging/README-KEEP.txt` | User-facing README placed in the built bundle |
+| `packaging/README-KEEP.txt` | User-facing README placed in the Linux bundle |
+| `packaging/README-KEEP-WINDOWS.txt` | User-facing README placed in the Windows bundle |
 | `scripts/build-keep-linux.sh` | Reproducible Linux x86_64 build (Docker + Qt 6.12.1 via aqtinstall) |
 | `scripts/keep/Dockerfile.linux-build` | Ubuntu 24.04 build environment |
 | `scripts/keep/build-inside.sh` | CMake configure/build/install run inside the container |
+| `scripts/build-keep-windows.ps1` | Windows x64 portable build (MSVC 2022 + Qt 6.12.1) |
+| `.github/workflows/windows-keep.yml` | GitHub Actions workflow that runs the Windows build |
 
 ## Building on Linux
 
@@ -87,10 +90,31 @@ The bundle targets Ubuntu 24.04+ or an equivalent modern Linux desktop (glibc 2.
 
 The build speaks the standard BeeBEEP 6 protocol, so it works with other BeeBEEP 6 clients and with `beebeep-relay`. The relay only routes end-to-end encrypted messages between peers that cannot reach each other directly; it does not store chat history and does not enforce client-side retention policy.
 
-## Windows / macOS
+## Building on Windows
 
-This fork currently builds the Linux x86_64 desktop bundle only. The source changes are platform-independent; a Windows build requires this tree built with Visual Studio 2022 + Qt 6.12.1 `msvc2022_64` following upstream [`README-UPSTREAM.md`](README-UPSTREAM.md) and `BUILDING.md`.
+The history-protected source changes are cross-platform. `scripts/build-keep-windows.ps1` builds a portable Windows x64 bundle with MSVC 2022.
 
+On a Windows machine with Visual Studio 2022 (C++ x64 workload), Qt 6.12.1 `msvc2022_64` (modules `qtconnectivity`, `qtmultimedia`, `qthttpserver`, `qtwebsockets`, `qtimageformats`, `qtwebview`), OpenSSL 3 x64 and CMake/Ninja:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-keep-windows.ps1 `
+  -QtDir C:\Qt\6.12.1\msvc2022_64 `
+  -OpenSslDir "C:\Program Files\OpenSSL-Win64"
+```
+
+`-QtDir` defaults to `$env:BEEBEEP_QT_DIR` (or `$env:QT_ROOT_DIR`), `-OpenSslDir` is auto-detected from `$env:OPENSSL_ROOT_DIR`, `C:\Program Files\OpenSSL-Win64`, `C:\Program Files\OpenSSL` and `openssl.exe` on `PATH`. The script:
+
+1. Configures and builds the `beebeep` target in Release with call/screen-share plugins disabled.
+2. Installs the app component into `dist-keep/stage-portable` using Qt's `windeployqt` deployment.
+3. Adds the OpenSSL DLLs, Microsoft C++ runtime DLLs, `beebeep.rc`, `LICENSE` and `README-KEEP.txt`.
+4. Runs `beebeep.exe --version` from the stage with a clean `PATH` as a smoke test.
+5. Produces `dist-keep/beebeep-keep-6.0.0-windows-x64-portable.zip` (top folder `BeeBEEP-Keep`) and its `.sha256` file.
+
+### GitHub Actions
+
+`.github/workflows/windows-keep.yml` runs the same script on `windows-latest` (Qt installed with `install-qt-action`), on pushes to `main` touching the build, manually via **Run workflow**, and uploads the portable zip as artifact `beebeep-keep-windows-x64-portable`.
+
+macOS is not built by this fork.
 ## Verification
 
 The Linux build was started headless (`QT_QPA_PLATFORM=offscreen`) and checked through the local console:
