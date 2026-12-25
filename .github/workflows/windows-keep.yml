@@ -23,16 +23,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Qt 6.12.1 (MSVC 2022 x64)
-        uses: jurplel/install-qt-action@v4
+      - uses: actions/setup-python@v5
         with:
-          version: '6.12.1'
-          host: windows
-          target: desktop
-          arch: win64_msvc2022_64
-          modules: 'qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats qtwebview'
-          extra: '-b https://qt.mirror.constant.com'
-          cache: true
+          python-version: '3.12'
+
+      - name: Qt 6.12.1 (MSVC 2022 x64)
+        shell: pwsh
+        run: |
+          # aqtinstall 3.3.0 cannot find Qt 6.12's per-architecture Windows repository;
+          # pin a post-3.3.0 commit that handles it.
+          python -m pip install --disable-pip-version-check "git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4"
+          $qtRoot = Join-Path $env:RUNNER_TEMP 'Qt'
+          python -m aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 `
+            --outputdir $qtRoot `
+            -b https://qt.mirror.constant.com `
+            -m qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats qtwebview
+          "QT_ROOT_DIR=$qtRoot\6.12.1\msvc2022_64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Build portable Windows bundle
         shell: pwsh
