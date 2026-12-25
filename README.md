@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-keep-windows.ps1 `
 
 ### GitHub Actions
 
-`.github/workflows/windows-keep.yml` runs the same script on `windows-latest` (Qt 6.12.1 installed via a pinned `aqtinstall` commit and a Qt mirror), on pushes to `main` touching the build, manually via **Run workflow**, and uploads the portable zip as artifact `beebeep-keep-windows-x64-portable`.
+`.github/workflows/windows-keep.yml` is an optional **manual-only** workflow that runs the same script on `windows-latest` (Qt 6.12.1 installed via a pinned `aqtinstall` commit and a Qt mirror) and uploads the portable zip as artifact `beebeep-keep-windows-x64-portable`. It never runs on push, so it consumes GitHub Actions minutes only when triggered by hand with **Run workflow**; building locally with `scripts/build-keep-windows.ps1` needs no CI minutes.
 
 macOS is not built by this fork.
 ## Verification

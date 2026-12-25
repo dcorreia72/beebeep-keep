@@ -1,17 +1,9 @@
 name: Windows (BeeBEEP Keep)
 
 on:
+  # Manual only: each run consumes GitHub Actions minutes. Use
+  # scripts/build-keep-windows.ps1 locally for normal Windows builds.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'CMakeLists.txt'
-      - 'beebeep.rc'
-      - 'packaging/README-KEEP.txt'
-      - 'scripts/build-keep-windows.ps1'
-      - '.github/workflows/windows-keep.yml'
 
 permissions:
   contents: read
