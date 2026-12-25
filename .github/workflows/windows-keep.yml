@@ -31,6 +31,7 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           modules: 'qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats qtwebview'
+          extra: '-b https://qt.mirror.constant.com'
           cache: true
 
       - name: Build portable Windows bundle
