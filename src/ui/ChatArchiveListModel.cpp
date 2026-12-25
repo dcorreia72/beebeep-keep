@@ -118,6 +118,9 @@ QString ChatArchiveListModel::archiveIdOf( const QString& title ) const
 
 void ChatArchiveListModel::remove( const QString& archive_id )
 {
+  // History-protected custom build: imported history archives cannot be deleted.
+  Q_UNUSED( archive_id );
+  return;
   const QUuid id = QUuid::fromString( archive_id );
   if( !id.isNull() )
     m_coreClient.removeChatArchive( id );

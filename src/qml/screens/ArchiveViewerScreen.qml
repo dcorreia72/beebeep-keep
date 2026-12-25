@@ -150,13 +150,6 @@ Item
             export_dialog.selectedFile = chatArchiveEntryModel.suggestedExportUrl()
             export_notice_dialog.open()
           }
-        },
-        IconButton
-        {
-          objectName: "archiveDeleteButton"
-          name: "trash"
-          text: qsTr( "Delete" )
-          onClicked: delete_dialog.open()
         }
       ]
     }
@@ -336,31 +329,4 @@ Item
     }
   }
 
-  ConfirmDialog
-  {
-    id: delete_dialog
-    objectName: "archiveDeleteDialog"
-    anchors.centerIn: parent
-    width: Math.min( archive_viewer_screen.width * 0.9, 360 )
-    heading: qsTr( "Delete this archive?" )
-    actions: ConfirmAction
-    {
-      text: qsTr( "Delete" )
-      accessibleName: qsTr( "Delete the archive" )
-      destructive: true
-      onTriggered:
-      {
-        chatArchiveListModel.remove( archive_viewer_screen.archiveId )
-        archive_viewer_screen.StackView.view.back()
-      }
-    }
-
-    Label
-    {
-      textFormat: Text.PlainText
-      width: delete_dialog.availableWidth
-      wrapMode: Text.WordWrap
-      text: qsTr( "Its messages will be gone from this device. Importing BeeBEEP 5.x again brings them back while its files are still there." )
-    }
-  }
 }

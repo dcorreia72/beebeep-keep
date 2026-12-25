@@ -625,6 +625,9 @@ void Core::writeCallLength( VNumber chat_id, const QUuid& message_uuid, qint64 m
 
 void Core::deleteMessageForMe( const QUuid& message_uuid )
 {
+  // History-protected custom build: deleting messages is disabled.
+  Q_UNUSED( message_uuid );
+  return;
   forgetMessageHere( message_uuid );
   emit messageDeleteRequested( message_uuid );
   refreshWaitingMessages();
@@ -692,6 +695,9 @@ void Core::forgetMessageHere( const QUuid& message_uuid )
 
 bool Core::clearChat( VNumber chat_id )
 {
+  // History-protected custom build: clearing a conversation is disabled.
+  Q_UNUSED( chat_id );
+  return false;
   const bool is_chat = chat_id == ID_DEFAULT_CHAT || m_groupManager.findGroup( chat_id ).isValid()
                        || ( chat_id != ID_INVALID && chat_id != ID_LOCAL_USER && m_userManager.findUser( chat_id ).isValid() );
   if( !is_chat )

@@ -40,6 +40,8 @@ constexpr std::array<int, static_cast<size_t>( MessageRetention::Rule::NumRules 
 
 qint64 MessageRetention::dueBeforeMsecs( Rule rule, Moment moment, const QDateTime& now )
 {
+  // History-protected custom build: no message ever becomes due for automatic deletion.
+  return c_nothingDue;
   if( moment == Moment::Closed )
     return rule == Rule::UntilClose ? c_everythingDue : c_nothingDue; // no date is read: the clock has no say
   if( !now.isValid() )

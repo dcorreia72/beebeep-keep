@@ -151,6 +151,11 @@ void Core::lockParameters( const QStringList& names )
 
 void Core::editChatMessage( const QUuid& message_uuid, const QString& text, const QList<QUuid>& mention_hints )
 {
+  // History-protected custom build: editing sent messages is disabled.
+  Q_UNUSED( message_uuid );
+  Q_UNUSED( text );
+  Q_UNUSED( mention_hints );
+  return;
   if( message_uuid.isNull() )
     return;
 
@@ -159,6 +164,9 @@ void Core::editChatMessage( const QUuid& message_uuid, const QString& text, cons
 
 void Core::deleteChatMessageForEveryone( const QUuid& message_uuid )
 {
+  // History-protected custom build: deleting messages for everyone is disabled.
+  Q_UNUSED( message_uuid );
+  return;
   if( message_uuid.isNull() )
     return;
 

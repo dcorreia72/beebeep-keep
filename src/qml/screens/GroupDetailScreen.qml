@@ -554,25 +554,6 @@ Item
           }
         }
 
-        // How long this chat's messages stay on this device, as in the
-        // settings or by a choice of its own.
-        SettingsSection
-        {
-          Layout.fillWidth: true
-
-          SettingsRow
-          {
-            readonly property string choice: { group_detail_screen.keepMessagesRevision; return keepMessagesController.choiceOf( group_detail_screen.groupId ) }
-            objectName: "keepMessagesRow"
-            iconName: "clock"
-            lockedByAdministrator: keepMessagesController.locked
-            title: qsTr( "Auto-delete messages" )
-            value: choice === "AsInSettings" ? KeepMessagesText.asInSettings( keepMessagesController.rule ) : KeepMessagesText.choiceName( choice )
-            navigates: !keepMessagesController.locked
-            onClicked: group_detail_screen.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ), { chatId: group_detail_screen.groupId } )
-          }
-        }
-
         // Deliberately last on the screen, in its own card -- a leave/exit
         // action reads as destructive next to routine member-management
         // ("Add member") or admin-only editing above it, so it doesn't sit
@@ -580,18 +561,6 @@ Item
         SettingsSection
         {
           Layout.fillWidth: true
-
-          // The group's messages go from this device; the group, its
-          // members and the membership stay. Asks first.
-          SettingsRow
-          {
-            objectName: "deleteConversationRow"
-            iconName: "trash"
-            title: qsTr( "Delete conversation" )
-            destructive: true
-            navigates: true
-            onClicked: delete_conversation_dialog.open()
-          }
 
           SettingsRow
           {

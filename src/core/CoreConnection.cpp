@@ -4383,6 +4383,9 @@ void Core::blockUser( VNumber user_id, BlockOptions options )
 
 void Core::emptyKeptDataOf( VNumber user_id )
 {
+  // History-protected custom build: kept chat data is never emptied.
+  Q_UNUSED( user_id );
+  return;
   (void)clearChat( user_id );
   User user = m_userManager.findUser( user_id );
   UserProfile& profile = user.profile();

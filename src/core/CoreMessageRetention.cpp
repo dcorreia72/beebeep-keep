@@ -72,8 +72,12 @@ bool Core::isShorterKeepMessagesRule( MessageRetention::Rule rule, MessageRetent
 
 void Core::setKeepMessagesPolicy( std::optional<MessageRetention::Rule> rule, const QString& warning )
 {
+  // History-protected custom build: history is always kept, locked to Forever.
+  Q_UNUSED( rule );
+  Q_UNUSED( warning );
+  rule = MessageRetention::Rule::Forever;
   m_keepMessagesPolicy = rule;
-  m_keepMessagesPolicyWarning = warning;
+  m_keepMessagesPolicyWarning = QString();
   m_keepMessagesPolicyReadDay = 0;
   if( !warning.isEmpty() )
     qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( warning );

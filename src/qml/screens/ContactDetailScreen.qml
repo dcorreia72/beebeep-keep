@@ -76,7 +76,6 @@ Item
     onTriggered:
     {
       block_dialog.ask()
-      empty_box.checked = contact_detail_screen.blockAsked === "ticked"
     }
   }
 
@@ -582,46 +581,14 @@ Item
           }
         }
 
-        // How long this chat's messages stay on this device, as in the
-        // settings or by a choice of its own.
-        SettingsSection
-        {
-          id: keep_messages_section
-          Layout.fillWidth: true
-
-          SettingsRow
-          {
-            readonly property string choice: { contact_detail_screen.keepMessagesRevision; return keepMessagesController.choiceOf( contact_detail_screen.userId ) }
-            objectName: "keepMessagesRow"
-            iconName: "clock"
-            lockedByAdministrator: keepMessagesController.locked
-            title: qsTr( "Auto-delete messages" )
-            value: choice === "AsInSettings" ? KeepMessagesText.asInSettings( keepMessagesController.rule ) : KeepMessagesText.choiceName( choice )
-            navigates: !keepMessagesController.locked
-            onClicked: contact_detail_screen.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ), { chatId: contact_detail_screen.userId } )
-          }
-        }
-
         // Last and in its own card, like GroupDetailScreen.qml's "Leave
         // group": blocking reads as destructive, and it asks first. Unblock
-        // is the same row, not destructive, and needs no question. Delete
-        // conversation, above it, asks too: the chat's messages go from
-        // this device, the contact and the chat stay.
+        // is the same row, not destructive, and needs no question.
         SettingsSection
         {
           Layout.fillWidth: true
 
-          SettingsRow
-          {
-            objectName: "deleteConversationRow"
-            iconName: "trash"
-            title: qsTr( "Delete conversation" )
-            destructive: true
-            navigates: true
-            onClicked: delete_conversation_dialog.open()
-          }
-
-          // Right after Delete conversation: the chat stays, under Archive.
+          // The chat stays, under Archive.
           // Muted while they are online -- removed, they would be back within
           // seconds -- and active by itself once they go; never for a blocked
           // person, whom the Blocked list must keep within Unblock's reach.
@@ -751,11 +718,10 @@ Item
     /** The groups administered here they are in, as the dialog opened: none, and their box is not there. */
     property var groupNames: []
 
-    /** **Each opening from the start**: the deletion never ticked by itself, the groups always. */
+    /** Each opening from the start: the groups always ticked. */
     function ask()
     {
       block_dialog.groupNames = appController.administeredGroupsWith( contact_detail_screen.userId )
-      empty_box.checked = false
       groups_box.checked = true
       block_dialog.open()
     }
@@ -770,7 +736,7 @@ Item
       text: qsTr( "Block" )
       accessibleName: qsTr( "Block %1" ).arg( contact_detail_screen.name )
       destructive: true
-      onTriggered: appController.blockUser( contact_detail_screen.userId, empty_box.checked, block_dialog.groupNames.length > 0 && groups_box.checked ) // never their visible: the dialog has closed
+      onTriggered: appController.blockUser( contact_detail_screen.userId, false, block_dialog.groupNames.length > 0 && groups_box.checked ) // never their visible: the dialog has closed
     }
     modal: true
 
@@ -780,16 +746,6 @@ Item
       width: block_dialog.availableWidth
       wrapMode: Text.WordWrap
       text: qsTr( "Block %1? You won't receive anything from %1, and %1 won't see you online. %1 will no longer be one of your contacts. You can unblock %1 here at any time." ).arg( contact_detail_screen.name )
-    }
-
-    CheckBoxRow
-    {
-      id: empty_box
-      objectName: "blockEmptyBox"
-      width: block_dialog.availableWidth
-      //: A checkbox in the dialog that blocks a person: what BeeBEEP keeps of them goes too.
-      text: qsTr( "Also delete messages, photos and profile details" )
-      notes: [ qsTr( "Files you saved stay where they are." ), checked ? qsTr( "Deleted messages cannot be recovered." ) : "" ]
     }
 
     CheckBoxRow

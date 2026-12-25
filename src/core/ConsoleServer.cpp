@@ -5322,6 +5322,10 @@ QJsonObject ConsoleServer::handleGetArchive( const QJsonObject& request ) const
 
 QJsonObject ConsoleServer::handleDeleteArchive( const QJsonObject& request ) const
 {
+  Q_UNUSED( request );
+  QJsonObject refusal = makeError( QStringLiteral( "History deletion is disabled in this build" ) );
+  refusal.insert( QStringLiteral( "code" ), QStringLiteral( "historyProtected" ) );
+  return refusal;
   if( const QString unavailable = archivesUnavailable(); !unavailable.isEmpty() )
     return makeError( unavailable );
 
@@ -5443,6 +5447,10 @@ QJsonObject ConsoleServer::handleSetChatMuted( const QJsonObject& request )
 
 QJsonObject ConsoleServer::handleClearChat( const QJsonObject& request )
 {
+  Q_UNUSED( request );
+  QJsonObject refusal = makeError( QStringLiteral( "History deletion is disabled in this build" ) );
+  refusal.insert( QStringLiteral( "code" ), QStringLiteral( "historyProtected" ) );
+  return refusal;
   // "chatId" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
   const VNumber chat_id = jsonToVNumber( request.value( "chatId" ) );
   bool cleared = false;
@@ -5738,6 +5746,10 @@ QJsonObject ConsoleServer::handleClosePoll( const QJsonObject& request )
 
 QJsonObject ConsoleServer::handleDeleteMessage( const QJsonObject& request )
 {
+  Q_UNUSED( request );
+  QJsonObject refusal = makeError( QStringLiteral( "History deletion is disabled in this build" ) );
+  refusal.insert( QStringLiteral( "code" ), QStringLiteral( "historyProtected" ) );
+  return refusal;
   const QUuid message_uuid = QUuid::fromString( request.value( "messageUuid" ).toString() );
   const bool for_everyone = request.value( "forEveryone" ).toBool( false );
   runOnCoreThread( [ this, message_uuid, for_everyone ]()

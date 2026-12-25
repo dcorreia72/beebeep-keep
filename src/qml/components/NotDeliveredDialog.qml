@@ -54,13 +54,6 @@ ConfirmDialog
       text: qsTr( "Send again" )
       accessibleName: qsTr( "Send the message again" )
       onTriggered: not_delivered_dialog.sendAgain()
-    },
-    ConfirmAction
-    {
-      text: qsTr( "Delete" )
-      accessibleName: qsTr( "Delete the message" )
-      destructive: true
-      onTriggered: not_delivered_dialog.deleteRequested()
     }
   ]
 

@@ -74,6 +74,9 @@ const QList<SetAsideEntry>& Core::setAsideEntries() const noexcept
 
 void Core::deleteSetAside( const QString& entry_name )
 {
+  // History-protected custom build: kept history copies are never deleted.
+  Q_UNUSED( entry_name );
+  return;
   if( !mp_settings )
     return;
   auto* watcher = new HandedFutureWatcher<bool>( this );

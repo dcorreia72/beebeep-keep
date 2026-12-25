@@ -1038,7 +1038,8 @@ QVariantList AppController::archiveEntries() const
 
 void AppController::deleteArchiveEntry( const QString& name )
 {
-  m_client.deleteSetAside( name );
+  // History-protected custom build: kept history copies are never deleted.
+  Q_UNUSED( name );
 }
 
 QString AppController::networkStartProblem() const
@@ -1573,7 +1574,8 @@ void AppController::setChatArchived( VNumber chat_id, bool archived )
 
 void AppController::clearChat( VNumber chat_id )
 {
-  m_client.clearChat( chat_id );
+  // History-protected custom build: clearing a conversation is disabled.
+  Q_UNUSED( chat_id );
 }
 
 bool AppController::isUserBlocked( VNumber user_id ) const
@@ -1583,7 +1585,9 @@ bool AppController::isUserBlocked( VNumber user_id ) const
 
 void AppController::blockUser( VNumber user_id, bool empties_kept_data, bool removes_from_groups )
 {
-  m_client.blockUser( user_id, empties_kept_data, removes_from_groups );
+  // History-protected custom build: blocking never deletes kept history.
+  Q_UNUSED( empties_kept_data );
+  m_client.blockUser( user_id, false, removes_from_groups );
 }
 
 void AppController::unblockUser( VNumber user_id )

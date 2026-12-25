@@ -93,7 +93,6 @@ Popup
   // its place, so the words stay in one column.
   readonly property var pages: actions_popup.isDeleted ? [
     [
-      { action: "delete", text: qsTr( "Delete for me" ), icon: "trash" },
       { action: "info", text: qsTr( "Info" ), icon: "info" }
     ]
   ] : [
@@ -125,7 +124,6 @@ Popup
       { action: "pin", text: actions_popup.isPinned ? qsTr( "Unpin" ) : qsTr( "Pin" ), icon: "pin" },
       { action: "savePreset", text: qsTr( "Save as preset message" ), icon: "preset-message" },
       { action: "copyPath", text: qsTr( "Copy path" ), icon: "copy" },
-      { action: "delete", text: qsTr( "Delete" ), icon: "trash" },
       { action: "more", text: qsTr( "More" ), icon: "more" }
     ].filter( item => ( item.action !== "savePreset" || ( actions_popup.canCopy && !actions_popup.isPoll ) ) && ( item.action !== "copyPath" || actions_popup.canCopyPath ) )
   ]

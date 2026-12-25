@@ -632,7 +632,7 @@ Item
   // the search, the bell and the archive on a collapsed header, BEEP's
   // Delete conversation, a way to talk without a header button (the screen
   // share), a plugin's Play or Tools.
-  readonly property bool chatOptionsOffered: conversation_screen.headerCollapsed || conversation_screen.isDefaultChat
+  readonly property bool chatOptionsOffered: conversation_screen.headerCollapsed
                                              || pluginActionsModel.communicationActions.length > 0 || pluginActionsModel.count > 0
 
   // BEEP's Delete conversation (the header's "Chat options"): the room's
@@ -2695,7 +2695,7 @@ Item
         {
           id: chat_options_button
           objectName: "chatOptionsButton"
-          visible: ( conversation_screen.headerCollapsed || conversation_screen.isDefaultChat || pluginActionsModel.communicationActions.length > 0 )
+          visible: ( conversation_screen.headerCollapsed || pluginActionsModel.communicationActions.length > 0 )
                    && conversation_screen.chatOptionsOffered
           name: "more"
           text: qsTr( "Chat options" )
@@ -2741,7 +2741,6 @@ Item
             readonly property bool searchEntry: conversation_screen.headerCollapsed
             readonly property bool muteEntry: conversation_screen.headerCollapsed
             readonly property bool archiveEntry: conversation_screen.headerCollapsed && chat_state.canArchive
-            readonly property bool deleteEntry: conversation_screen.isDefaultChat
 
             // Below the header bar, its trailing edge on the button's -- never at the pointer, never over the icons.
             // A Popup's x is never mirrored and a Popup has no LayoutMirroring of its own (Qt refuses one on a
@@ -2785,7 +2784,6 @@ Item
               showEntry( chat_options_menu.itemAt( 2 ), chat_options_menu.archiveEntry, "" )
               showEntry( chat_options_menu.itemAt( 3 + after_talk ), pluginActionsModel.gameActions.length > 0, "ball" )
               showEntry( chat_options_menu.itemAt( 4 + after_talk ), pluginActionsModel.toolActions.length > 0, "ball" )
-              showEntry( chat_options_menu.itemAt( 5 + after_talk ), chat_options_menu.deleteEntry, "" )
             }
 
             // The search, first: the header's magnifier on a wide window.
@@ -2902,18 +2900,6 @@ Item
               }
             }
 
-            // BEEP's Delete conversation, last and in the danger colour as on
-            // a chat's information screen; it asks first.
-            CardMenuItem
-            {
-              objectName: "deleteConversationEntry"
-              topPadding: chat_options_menu.entryPadding
-              bottomPadding: chat_options_menu.entryPadding
-              text: qsTr( "Delete conversation" )
-              iconName: "trash"
-              destructive: true
-              onTriggered: conversation_screen.popup( "deleteConversation" ).open()
-            }
           }
         }
       }
@@ -4667,12 +4653,6 @@ Item
               chatMessageListModel.clearSelection()
               message_list_view.forwardMessages( messages )
             }
-          }
-          MenuSeparator {}
-          MenuItem
-          {
-            text: qsTr( "Delete" )
-            onTriggered: conversation_screen.popup( chatMessageListModel.canDeleteSelectedMessagesForEveryone() ? "deleteSelectedChoice" : "deleteSelected" ).open()
           }
         }
       }

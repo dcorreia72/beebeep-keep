@@ -48,16 +48,12 @@ SettingsPage
 
   /** The page's rows, in order. */
   readonly property var rows: [
-    { key: "keepMessagesRow", shown: true },
     { key: "backUpRow", shown: appActions.backupAvailable },
     { key: "restoreBackupRow", shown: appActions.backupAvailable },
     { key: "openResourceFolderRow", shown: !data_page.isMobile },
     { key: "openDataFolderRow", shown: !data_page.isMobile },
     { key: "archiveRow", shown: appController.archiveEntries.length > 0 }
   ]
-
-  /** The entry the confirmation is about. */
-  property string pendingEntry: ""
 
   /** Why an entry was kept, as the person reads it. */
   function reasonText( reason )
@@ -78,24 +74,6 @@ SettingsPage
       if( data_page.rows[ index ].key === key )
         return data_page.rows[ index ].shown
     return false
-  }
-
-  // How long the messages stay on this device, for every chat without a choice of its own.
-  SettingsSection
-  {
-    objectName: "keepMessagesSection"
-    Layout.fillWidth: true
-
-    SettingsRow
-    {
-      objectName: "keepMessagesRow"
-      iconName: "clock"
-      lockedByAdministrator: keepMessagesController.locked
-      title: qsTr( "Auto-delete messages" )
-      value: KeepMessagesText.choiceName( keepMessagesController.rule )
-      navigates: !keepMessagesController.locked
-      onClicked: data_page.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ) )
-    }
   }
 
   // The backup's two entry points, as the File menu has them: a computer's only.
@@ -177,7 +155,7 @@ SettingsPage
       iconName: "folder"
       //: Settings > Data: what BeeBEEP kept instead of deleting it.
       title: qsTr( "Archive" )
-      subtitle: qsTr( "Copies of your data that BeeBEEP kept instead of deleting them. Delete them when you no longer need them." )
+      subtitle: qsTr( "Copies of your data that BeeBEEP kept instead of deleting them." )
     }
 
     Repeater
@@ -192,34 +170,7 @@ SettingsPage
         title: DateTimeFormat.dateAndTime( modelData.when )
         subtitle: data_page.reasonText( modelData.reason )
         showDivider: index < appController.archiveEntries.length - 1
-        trailing: ActionButton
-        {
-          objectName: "archiveDelete" + index
-          kind: "danger"
-          text: qsTr( "Delete" )
-          Accessible.name: qsTr( "Delete" ) + ", " + DateTimeFormat.dateAndTime( modelData.when )
-          onClicked:
-          {
-            data_page.pendingEntry = modelData.name
-            delete_entry_dialog.open()
-          }
-        }
       }
-    }
-  }
-
-  ConfirmDialog
-  {
-    id: delete_entry_dialog
-    objectName: "archiveDeleteEntryDialog"
-    anchors.centerIn: parent
-    width: Math.min( data_page.width * 0.9, 360 )
-    heading: qsTr( "Delete this data? It cannot be recovered." )
-    actions: ConfirmAction
-    {
-      text: qsTr( "Delete" )
-      destructive: true
-      onTriggered: appController.deleteArchiveEntry( data_page.pendingEntry )
     }
   }
 }
