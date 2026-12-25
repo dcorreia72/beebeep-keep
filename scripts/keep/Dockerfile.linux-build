@@ -1,0 +1,14 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+  build-essential cmake ninja-build git ca-certificates curl xz-utils pkg-config file binutils \
+  python3 python3-pip python3-venv \
+  libssl-dev zlib1g-dev libsecret-1-dev libglib2.0-dev libdbus-1-dev \
+  libgl-dev libegl-dev libopengl-dev libglx-dev \
+  libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libfreetype-dev \
+  libx11-xcb1 libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 \
+  libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
+  libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 \
+  libxrandr2 libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+  libpulse0 libgssapi-krb5-2 libbrotli1 libdrm2 libzstd1 libgtk-3-0 libva2 libva-drm2 \
+  && rm -rf /var/lib/apt/lists/*

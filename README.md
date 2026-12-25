@@ -1,100 +1,108 @@
-# BeeBEEP
+# BeeBEEP Keep
 
-BeeBEEP is a secure messenger that needs no server and no internet. The
-people on the same local network -- an office, a school, a ship, a home --
-find each other by themselves, chat one to one or in groups, and send each
-other files. Every message and every file is encrypted from end to end.
-When the Wi-Fi is gone, devices nearby keep talking over Bluetooth (not yet
-on Windows).
+A **history-protected fork of [BeeBEEP 6](https://github.com/mastroddi/beebeep)** (upstream tag `v6.0.0`, GPL-3.0-only) for Linux x86_64 desktops.
 
-BeeBEEP has been around for twenty years. Today's BeeBEEP is rewritten
-from scratch on Qt 6 by its author.
+BeeBEEP is peer-to-peer: every device stores its own chat history, and the standard client lets each user delete it. This fork patches the desktop client so chat history cannot be deleted from the app.
 
-## What it does
+- **Fork of:** [`mastroddi/beebeep`](https://github.com/mastroddi/beebeep) — `main` is upstream `v6.0.0` (`a50534c`) plus the history-protected changes.
+- **Upstream README:** preserved as [`README-UPSTREAM.md`](README-UPSTREAM.md).
+- **Upstream remote:** `git remote add upstream https://github.com/mastroddi/beebeep.git` to sync later.
 
-- **No server, no account, no cloud.** Each BeeBEEP finds the others on the
-  local network, and your messages, your name and your contacts never leave
-  it. BeeBEEP asks its website whether a new version exists and, on
-  Android once you have opened it, for the catalogue of Mini Apps; what it
-  sends is on https://www.beebeep.net/docs/what-is-beebeep. No tracking.
-- **Encrypted end to end.** Messages, group chats and file transfers are
-  protected with AES-256-GCM over an X25519 key exchange, through OpenSSL 3.
-- **Wi-Fi, LAN and Bluetooth.** It talks over the local network and falls
-  back to Bluetooth Low Energy between devices close to each other: on
-  Android, and as an experiment on macOS and Linux; not yet on Windows. A
-  peer that reaches two others that cannot see each other may pass messages
-  on for them.
-- **Chats and files.** One-to-one chats, groups with administrators, BEEP (the
-  room of whoever is online now), voice messages, file transfers checked
-  with SHA-256.
-- **Plugins.** Signed plugins add voice calls and screen sharing; HTML5 Mini
-  Apps, card games among them, are used alone or with others.
-- **A console** for programs: a local socket through which a script or a bot
-  drives a running BeeBEEP.
-- **A node without a window**, `beebeep-relay`, for a computer that should
-  keep a network's messages moving with nobody in front of it. It is in the
-  source; its packages are not published yet.
-- **It talks to BeeBEEP 5.x** during the move from the previous generation.
+## What is disabled
 
-## Platforms
+**Removed from the user interface**
 
-Windows, macOS and Linux on computers; Android on phones and tablets. For
-iPhone and iPad, not yet: BeeBEEP for them comes later.
+- “Delete for me” and “Delete for everyone” from the message action menu
+- “Delete conversation” from contact, group and BEEP chat menus
+- Delete action in the failed-delivery dialog
+- “Auto-delete messages” settings rows on Settings > Data, contact details and group details
+- Delete buttons for kept history copies (Settings > Data > Archive) and imported BeeBEEP 5.x archives
+- “Also delete messages, photos and profile details” when blocking a contact
 
-## Download
+**Enforced in the backend and console**
 
-The packages of every release are published in two places, the same files
-in both:
+- `Core::deleteMessageForMe()` — no-op
+- `Core::deleteChatMessageForEveryone()` — no-op
+- `Core::clearChat()` — refused
+- `Core::editChatMessage()` — refused (sent messages are immutable)
+- `Core::emptyKeptDataOf()` — no-op (blocking never deletes chat data)
+- `Core::deleteSetAside()` — no-op (kept history copies cannot be deleted)
+- `MessageRetention::dueBeforeMsecs()` — never due (auto-delete sweep disabled)
+- `Core::setKeepMessagesPolicy()` — always locks `KeepMessages` to `Forever`
+- Console commands `delete_message`, `clear_chat`, `delete_archive` return error code `historyProtected`
+- `ChatArchiveListModel::remove()` / `AppController::deleteArchiveEntry()` / `AppController::clearChat()` — no-ops
 
-- GitHub: https://github.com/mastroddi/beebeep/releases
-- SourceForge: https://sourceforge.net/projects/beebeep/files/
+**Bundled administrator policy** (`beebeep.rc`, placed beside the executable):
 
-The website, https://www.beebeep.net, lists each file with its checksum.
+```ini
+[Policy]
+Version=1
 
-To build BeeBEEP yourself, read [BUILDING.md](BUILDING.md).
+[Chat]
+KeepMessages=Forever
 
-## Reporting a bug
+[Messages]
+messageEditWindowSecs=0
+messageDeleteWindowSecs=0
+```
 
-Open an [issue](https://github.com/mastroddi/beebeep/issues/new/choose) in
-this repository: the form asks what is needed. Without a GitHub account,
-write to support@beebeep.net, or open a ticket on SourceForge:
-https://sourceforge.net/p/beebeep/tickets/.
+## Repository layout
 
-An issue and a ticket are public: send a log, or anything personal, by mail
-to support@beebeep.net. A security problem is never reported in public: read
-[SECURITY.md](SECURITY.md).
+| Path | Purpose |
+|---|---|
+| `src/` | BeeBEEP 6.0.0 source with the history-protected changes applied |
+| `beebeep.rc` | Administrator policy bundled beside the executable |
+| `packaging/README-KEEP.txt` | User-facing README placed in the built bundle |
+| `scripts/build-keep-linux.sh` | Reproducible Linux x86_64 build (Docker + Qt 6.12.1 via aqtinstall) |
+| `scripts/keep/Dockerfile.linux-build` | Ubuntu 24.04 build environment |
+| `scripts/keep/build-inside.sh` | CMake configure/build/install run inside the container |
 
-## Contributing
+## Building on Linux
 
-Code contributions are not accepted yet: [CONTRIBUTING.md](CONTRIBUTING.md)
-says why and what you can do instead.
+Requirements: Docker, `git`, `python3` with `venv`, `tar`, `sha256sum`, and enough disk space (about 4–5 GB during the build).
 
-## About the source
+```bash
+scripts/build-keep-linux.sh
+```
 
-This repository holds what builds and packages BeeBEEP: the source, its
-assets and translations, the build, and the scripts needed to build and
-package it. The plugin SDK is in [`sdk/`](sdk/): the example mini-app, the
-test host of the JavaScript bridge and the signing script.
+The script:
 
-The design documents, the plans and the development history are not
-published. The code does not need them: each comment says the reason for
-what it explains, in place. The API reference generated from those
-comments is published with every release.
+1. Installs Qt 6.12.1 (`linux_gcc_64` + `qtconnectivity`, `qtmultimedia`, `qthttpserver`, `qtwebsockets`, `qtimageformats`) into `.build-keep/qt` using `aqtinstall`.
+2. Builds the `beebeep` target from this checkout inside an Ubuntu 24.04 container with call and screen-share plugins turned off.
+3. Assembles the portable bundle under `dist-keep/beebeep-keep-6.0.0-linux-x86_64/` and creates `dist-keep/beebeep-keep-6.0.0-linux-x86_64.tar.gz` with a SHA-256 checksum.
 
-## License
+The resulting bundle is a relocatable folder containing the `beebeep` executable, its Qt 6.12.1 runtime (`lib/`, `plugins/`, `qml/`), `themes/`, `beebeep.rc`, `LICENSE` and `README-KEEP.txt`.
 
-BeeBEEP is free software, released under the **GNU General Public License,
-version 3 only** (`GPL-3.0-only`): see [`LICENSE`](LICENSE) for the full
-text. Every source file says so in its own header.
+### Running
 
-The third-party components BeeBEEP builds on -- Qt, OpenSSL, SQLite and
-the others -- keep their own licenses, whose full texts are in
-[`assets/licenses/`](assets/licenses/) and in the app's Credits screen.
-The call plugin carries the texts of the audio libraries inside it in its
-own `licenses/` folder.
+```bash
+tar -xzf beebeep-keep-6.0.0-linux-x86_64.tar.gz
+cd beebeep-keep-6.0.0-linux-x86_64
+./beebeep
+```
 
-## Sponsors
+The bundle targets Ubuntu 24.04+ or an equivalent modern Linux desktop (glibc 2.39, OpenGL/EGL, X11 or Wayland, D-Bus, OpenSSL 3). Because the bundle folder is writable, BeeBEEP runs in portable mode and stores its data in `beebeep-data/` beside the executable; pass `--data-folder=<path>` to use another folder.
 
-BeeBEEP is made by one person. If it is useful to you or to your
-organization, you can support its development through GitHub Sponsors:
-https://github.com/sponsors/mastroddi. Thank you to everyone who does.
+### BeeBEEP relay
+
+The build speaks the standard BeeBEEP 6 protocol, so it works with other BeeBEEP 6 clients and with `beebeep-relay`. The relay only routes end-to-end encrypted messages between peers that cannot reach each other directly; it does not store chat history and does not enforce client-side retention policy.
+
+## Windows / macOS
+
+This fork currently builds the Linux x86_64 desktop bundle only. The source changes are platform-independent; a Windows build requires this tree built with Visual Studio 2022 + Qt 6.12.1 `msvc2022_64` following upstream [`README-UPSTREAM.md`](README-UPSTREAM.md) and `BUILDING.md`.
+
+## Verification
+
+The Linux build was started headless (`QT_QPA_PLATFORM=offscreen`) and checked through the local console:
+
+- The QML/UI loaded without QML errors.
+- `get_keep_messages` returned `rule: Forever`, `administratorRule: Forever`.
+- `delete_message` (both modes), `clear_chat` and `delete_archive` returned `code: historyProtected`.
+- `set_keep_messages` returned `keepMessagesLocked`.
+- The bundled `beebeep.rc` was read from beside the executable and its `[Chat]` and `[Messages]` keys were applied.
+
+## Notes and limitations
+
+- Calls and screen-sharing plugins are not included; chats, groups, files, voice messages and Mini Apps are included.
+- The guards live inside the application. A user with full control of their machine can still replace the binary or delete its data folder/files directly.
+- Upstream BeeBEEP is licensed under GPL-3.0-only; see `LICENSE`.

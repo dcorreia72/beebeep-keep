@@ -65,3 +65,7 @@ Desktop.ini
 *.mobileprovision
 *.env
 .env
+
+# BeeBEEP Keep build outputs
+.build-keep/
+dist-keep/

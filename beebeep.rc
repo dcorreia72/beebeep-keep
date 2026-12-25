@@ -1,0 +1,11 @@
+; BeeBEEP Keep - administrator policy bundled with this build.
+; History is kept forever: auto-delete, editing and delete-for-everyone are disabled.
+[Policy]
+Version=1
+
+[Chat]
+KeepMessages=Forever
+
+[Messages]
+messageEditWindowSecs=0
+messageDeleteWindowSecs=0
